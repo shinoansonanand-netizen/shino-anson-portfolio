@@ -618,7 +618,9 @@ export function ContactFormSection() {
                       <div className="space-y-1">
                         <p className="font-display font-semibold text-foreground">
                           {submissionResult.status === "success"
-                            ? "Message Sent"
+                            ? submissionResult.confirmationSent
+                              ? "Inquiry Received & Confirmation Sent"
+                              : "Inquiry Received"
                             : submissionResult.status === "not_configured"
                               ? "Email Delivery Not Yet Configured"
                               : "Submission Unavailable"}
@@ -626,6 +628,13 @@ export function ContactFormSection() {
                         <p className="text-xs leading-relaxed text-foreground-secondary sm:text-sm">
                           {submissionResult.message}
                         </p>
+                        {submissionResult.status === "success" &&
+                          !submissionResult.confirmationSent && (
+                            <p className="pt-1 text-xs leading-relaxed text-foreground-muted">
+                              No need to resubmit&mdash;your inquiry has already
+                              been delivered to Shino.
+                            </p>
+                          )}
                       </div>
                     </div>
 

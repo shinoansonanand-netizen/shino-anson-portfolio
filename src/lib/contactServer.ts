@@ -13,6 +13,8 @@ export const RATE_LIMIT_MAX_REQUESTS = 5;
 const MAX_RATE_LIMIT_TRACKED_CLIENTS = 2000;
 const RESEND_API_URL = "https://api.resend.com/emails";
 const RESEND_TIMEOUT_MS = 10_000;
+const DEFAULT_PORTFOLIO_PUBLIC_URL =
+  "https://shino-anson-portfolio.onrender.com";
 
 export interface ResendContactConfig {
   readonly apiKey: string;
@@ -23,6 +25,7 @@ export interface ResendContactConfig {
 export interface ContactApiResponseBody {
   readonly status: "success" | "not_configured" | "error";
   readonly message: string;
+  readonly confirmationSent?: boolean;
   readonly code?:
     | "invalid_content_type"
     | "payload_too_large"
@@ -246,6 +249,182 @@ export function buildContactEmailTemplates(payload: ContactFormPayload): {
   return { subject, html, text };
 }
 
+export function resolvePortfolioPublicUrl(
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  const candidates = [
+    env.NEXT_PUBLIC_SITE_URL?.trim(),
+    env.RENDER_EXTERNAL_URL?.trim(),
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol === "https:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Skip malformed URL candidates
+    }
+  }
+
+  return DEFAULT_PORTFOLIO_PUBLIC_URL;
+}
+
+export function buildVisitorConfirmationTemplates(
+  payload: ContactFormPayload,
+  portfolioUrl: string,
+): {
+  readonly subject: string;
+  readonly html: string;
+  readonly text: string;
+} {
+  const cleanName = sanitizeSingleLineHeader(payload.fullName);
+  const cleanSubject = sanitizeSingleLineHeader(payload.subject);
+  const cleanMessage = payload.message.trim();
+  const cleanUrl = sanitizeSingleLineHeader(portfolioUrl);
+
+  const escapedName = escapeHtml(cleanName);
+  const escapedSubject = escapeHtml(cleanSubject);
+  const escapedMessageHtml = escapeHtml(cleanMessage).replace(
+    /\r\n|\r|\n/g,
+    "<br />",
+  );
+  const escapedUrl = escapeHtml(cleanUrl);
+
+  const subject = "Thank you for contacting Shino Anson";
+
+  const text = [
+    `Hello ${cleanName},`,
+    "",
+    "Thank you for reaching out through my portfolio!",
+    "",
+    "I've successfully received your inquiry and appreciate you taking the time to contact me.",
+    "I'll review your message and get back to you as soon as possible.",
+    "",
+    "Your inquiry details:",
+    `- Subject: ${cleanSubject}`,
+    "- Message:",
+    cleanMessage,
+    "",
+    "Best regards,",
+    "Shino Anson",
+    `Portfolio: ${cleanUrl}`,
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thank you for contacting Shino Anson</title>
+  </head>
+  <body style="margin:0;padding:24px 12px;background-color:#09090d;color:#f5f3fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#17151f;border:1px solid #2c2740;border-radius:16px;overflow:hidden;">
+      <tr>
+        <td style="height:4px;background-color:#8757ff;font-size:0;line-height:0;">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="padding:26px 28px 22px;border-bottom:1px solid #2b273a;background-color:#111117;">
+          <p style="margin:0;font-size:16px;font-weight:700;letter-spacing:0.06em;color:#f5f3fa;">SHINO<span style="color:#8757ff;">.</span></p>
+          <p style="margin:10px 0 0;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Inquiry Received</p>
+          <h1 style="margin:6px 0 0;font-size:21px;line-height:1.3;font-weight:700;color:#f5f3fa;">Thank you for reaching out</h1>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:26px 28px;font-size:15px;line-height:1.65;color:#e6e2f2;">
+          <p style="margin:0 0 14px;color:#f5f3fa;">Hello ${escapedName},</p>
+          <p style="margin:0 0 14px;color:#d7d2e5;">Thank you for reaching out through my portfolio!</p>
+          <p style="margin:0 0 14px;color:#d7d2e5;">I&apos;ve successfully received your inquiry and appreciate you taking the time to contact me. I&apos;ll review your message and get back to you as soon as possible.</p>
+
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0;background-color:#111117;border:1px solid #2b273a;border-radius:12px;">
+            <tr>
+              <td style="padding:18px 20px;">
+                <p style="margin:0 0 12px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#38bdf8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Your Inquiry Details</p>
+                <p style="margin:0 0 10px;font-size:14px;line-height:1.5;color:#f5f3fa;">
+                  <strong style="color:#a6a2b3;font-weight:600;">Subject:</strong> ${escapedSubject}
+                </p>
+                <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#a6a2b3;">Message:</p>
+                <div style="margin:0;font-size:14px;line-height:1.65;color:#f5f3fa;">${escapedMessageHtml}</div>
+              </td>
+            </tr>
+          </table>
+
+          <p style="margin:22px 0 4px;color:#f5f3fa;">Best regards,</p>
+          <p style="margin:0;font-weight:700;color:#f5f3fa;">Shino Anson</p>
+          <p style="margin:8px 0 0;font-size:13px;color:#a6a2b3;">
+            Portfolio: <a href="${escapedUrl}" style="color:#38bdf8;text-decoration:underline;">${escapedUrl}</a>
+          </p>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:16px 28px;border-top:1px solid #2b273a;background-color:#111117;font-size:12px;line-height:1.5;color:#8b869b;">
+          This is an automatic confirmation that your message was received via Shino Anson&apos;s portfolio contact form. You can reply directly to this email if you would like to add anything.
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+
+  return { subject, html, text };
+}
+
+interface ResendSendPayload {
+  readonly from: string;
+  readonly to: readonly string[];
+  readonly reply_to: readonly string[];
+  readonly subject: string;
+  readonly html: string;
+  readonly text: string;
+}
+
+type ResendSendOutcome =
+  | { readonly ok: true; readonly id: string }
+  | {
+      readonly ok: false;
+      readonly status?: number;
+      readonly errorName?: string;
+    };
+
+async function sendViaResend(
+  apiKey: string,
+  email: ResendSendPayload,
+  fetchImpl: typeof fetch,
+): Promise<ResendSendOutcome> {
+  try {
+    const providerResponse = await fetchImpl(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(email),
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+    });
+
+    const providerBody = (await providerResponse.json().catch(() => null)) as {
+      id?: unknown;
+    } | null;
+
+    if (
+      !providerResponse.ok ||
+      typeof providerBody?.id !== "string" ||
+      providerBody.id.trim().length === 0
+    ) {
+      return { ok: false, status: providerResponse.status };
+    }
+
+    return { ok: true, id: providerBody.id.trim() };
+  } catch (error) {
+    return {
+      ok: false,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+    };
+  }
+}
+
 export async function processContactRequest(
   request: Request,
   options?: {
@@ -405,73 +584,92 @@ export async function processContactRequest(
     };
   }
 
-  // 8. Deliver through Resend REST API with timeout and verified delivery confirmation
-  const { subject, html, text } = buildContactEmailTemplates(payload);
-  const replyToEmail = sanitizeSingleLineHeader(payload.email);
+  // 8. Send Email A (owner notification) first; only attempt Email B if Email A succeeds
+  const ownerTemplates = buildContactEmailTemplates(payload);
+  const visitorEmail = sanitizeSingleLineHeader(payload.email);
 
-  try {
-    const providerResponse = await fetchImpl(RESEND_API_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendConfig.apiKey}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        from: resendConfig.fromEmail,
-        to: [resendConfig.toEmail],
-        reply_to: [replyToEmail],
-        subject,
-        html,
-        text,
-      }),
-      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+  const ownerOutcome = await sendViaResend(
+    resendConfig.apiKey,
+    {
+      from: resendConfig.fromEmail,
+      to: [resendConfig.toEmail],
+      reply_to: [visitorEmail],
+      subject: ownerTemplates.subject,
+      html: ownerTemplates.html,
+      text: ownerTemplates.text,
+    },
+    fetchImpl,
+  );
+
+  if (!ownerOutcome.ok) {
+    console.error("[contact-api] Owner notification delivery failed", {
+      ...(ownerOutcome.status !== undefined
+        ? { status: ownerOutcome.status }
+        : {}),
+      ...(ownerOutcome.errorName ? { name: ownerOutcome.errorName } : {}),
     });
 
-    const providerBody = (await providerResponse.json().catch(() => null)) as {
-      id?: unknown;
-      message?: unknown;
-    } | null;
-
-    if (
-      !providerResponse.ok ||
-      typeof providerBody?.id !== "string" ||
-      providerBody.id.trim().length === 0
-    ) {
-      console.error("[contact-api] Email provider rejected delivery", {
-        status: providerResponse.status,
-      });
-      return {
-        httpStatus: 502,
-        body: {
-          status: "error",
-          code: "provider_error",
-          message:
-            "The email service could not deliver your message right now. Your draft is still preserved below—you can try again or open it in your email app.",
-        },
-      };
-    }
-
-    return {
-      httpStatus: 200,
-      body: {
-        status: "success",
-        message:
-          "Your message has been delivered. Thank you for reaching out—I'll get back to you soon.",
-      },
-    };
-  } catch (error) {
-    console.error("[contact-api] Email provider request failed", {
-      name: error instanceof Error ? error.name : "UnknownError",
-    });
     return {
       httpStatus: 502,
       body: {
         status: "error",
         code: "provider_error",
         message:
-          "Unable to reach the email delivery service right now. Your draft is preserved below—please try again or open it in your email app.",
+          ownerOutcome.status !== undefined
+            ? "The email service could not deliver your message right now. Your draft is still preserved below—you can try again or open it in your email app."
+            : "Unable to reach the email delivery service right now. Your draft is preserved below—please try again or open it in your email app.",
       },
     };
   }
+
+  // 9. Send Email B (visitor acknowledgement) after owner notification is confirmed
+  const portfolioUrl = resolvePortfolioPublicUrl(env);
+  const confirmationTemplates = buildVisitorConfirmationTemplates(
+    payload,
+    portfolioUrl,
+  );
+
+  const confirmationOutcome = await sendViaResend(
+    resendConfig.apiKey,
+    {
+      from: resendConfig.fromEmail,
+      to: [visitorEmail],
+      reply_to: [resendConfig.toEmail],
+      subject: confirmationTemplates.subject,
+      html: confirmationTemplates.html,
+      text: confirmationTemplates.text,
+    },
+    fetchImpl,
+  );
+
+  if (!confirmationOutcome.ok) {
+    console.error("[contact-api] Visitor acknowledgement delivery failed", {
+      ...(confirmationOutcome.status !== undefined
+        ? { status: confirmationOutcome.status }
+        : {}),
+      ...(confirmationOutcome.errorName
+        ? { name: confirmationOutcome.errorName }
+        : {}),
+    });
+
+    return {
+      httpStatus: 200,
+      body: {
+        status: "success",
+        confirmationSent: false,
+        message:
+          "Your inquiry has been received by Shino, but the automatic confirmation email could not be sent to your inbox right now.",
+      },
+    };
+  }
+
+  return {
+    httpStatus: 200,
+    body: {
+      status: "success",
+      confirmationSent: true,
+      message:
+        "Your inquiry has been received, and a confirmation email has been sent to your inbox. Thank you for reaching out!",
+    },
+  };
 }

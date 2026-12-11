@@ -9,6 +9,7 @@ export type { ContactFormPayload, ContactRequestPayload };
 export type ContactSubmissionResult =
   | {
       readonly status: "success";
+      readonly confirmationSent: boolean;
       readonly message: string;
     }
   | {
@@ -46,6 +47,7 @@ export async function submitContactInquiry(
 
     const data = (await response.json().catch(() => null)) as {
       status?: unknown;
+      confirmationSent?: unknown;
       message?: unknown;
       fieldErrors?: ContactFieldErrors;
     } | null;
@@ -56,11 +58,15 @@ export async function submitContactInquiry(
         : null;
 
     if (response.ok && data?.status === "success") {
+      const confirmationSent = data.confirmationSent === true;
       return {
         status: "success",
+        confirmationSent,
         message:
           serverMessage ??
-          "Your message has been delivered. Thank you for reaching out.",
+          (confirmationSent
+            ? "Your inquiry has been received, and a confirmation email has been sent to your inbox. Thank you for reaching out!"
+            : "Your inquiry has been received by Shino, but the automatic confirmation email could not be sent to your inbox right now."),
       };
     }
 

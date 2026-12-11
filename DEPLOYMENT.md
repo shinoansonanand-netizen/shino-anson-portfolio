@@ -56,7 +56,9 @@ Configure these strictly as **server-side** environment variables in Render (nev
      - `CONTACT_TO_EMAIL` = `shinoanson84@gmail.com`
    - Redeploy / restart the Render service and send a live test inquiry from `/contact` to confirm real inbox delivery.
 
-#### Built-in `/api/contact` Protections
+#### Built-in `/api/contact` Protections & Two-Email Workflow
+- **Sequential two-email delivery:** Sends the owner inquiry notification (`to: CONTACT_TO_EMAIL`, `reply_to: visitor`) first. Only after Resend accepts the owner email does it send the visitor acknowledgement email (`to: visitor`, `reply_to: CONTACT_TO_EMAIL`, subject `"Thank you for contacting Shino Anson"`).
+- **Safe partial-failure handling:** If the owner notification fails, no confirmation email is sent and HTTP `502` is returned. If the owner notification succeeds but the visitor confirmation fails (for example, while using Resend's sandbox sender before custom-domain verification), the API returns HTTP `200` with `confirmationSent: false` so the visitor knows Shino received the inquiry without falsely claiming a confirmation email was sent or prompting duplicate submissions.
 - Server-side validation matching client rules (`fullName`, `email`, `subject`, `message`) with CRLF/null header-injection rejection.
 - Strict HTML entity escaping on all user-supplied fields in the email template plus plain-text fallback.
 - Visually hidden honeypot field (`website`) rejecting bot submissions without invoking Resend or returning success.
