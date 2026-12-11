@@ -49,7 +49,7 @@ function buildPersonEntity(origin: string): Record<string, unknown> {
     familyName: "Anson",
     alternateName: profileConfig.wordmark,
     url: origin,
-    mainEntityOfPage: `${origin}/about`,
+    mainEntityOfPage: origin,
     jobTitle: "AI & Data Science Student and Full-Stack Developer",
     image: buildPortraitImageObject(origin),
     description: profileConfig.aboutIntro,
@@ -94,6 +94,23 @@ export function buildHomeJsonLd(): Record<string, unknown> {
           "@id": `${origin}/#person`,
         },
         about: {
+          "@id": `${origin}/#person`,
+        },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${origin}/#webpage`,
+        url: origin,
+        name: siteConfig.title,
+        description: siteConfig.description,
+        inLanguage: "en-US",
+        isPartOf: {
+          "@id": `${origin}/#website`,
+        },
+        about: {
+          "@id": `${origin}/#person`,
+        },
+        mainEntity: {
           "@id": `${origin}/#person`,
         },
       },

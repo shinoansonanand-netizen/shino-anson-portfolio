@@ -12,7 +12,7 @@ import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Contact & Inquiries",
-  description: `Contact ${profileConfig.name} via email, phone, LinkedIn, or the inquiry form to discuss full-stack development, Python, AI & Data Science, and projects.`,
+  description: `Contact ${profileConfig.name} via email, phone, LinkedIn, or the inquiry form for direct messages, project inquiries, and collaborations.`,
   path: "/contact",
 });
 

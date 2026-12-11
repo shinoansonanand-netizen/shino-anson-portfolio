@@ -59,7 +59,12 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 border-t border-border-subtle pt-6 text-xs text-foreground-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>{profileConfig.name}</p>
+          <Link
+            href="/"
+            className="inline-flex min-h-10 items-center transition-colors duration-[var(--duration-fast)] hover:text-foreground"
+          >
+            {profileConfig.name}
+          </Link>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {linkedin && (
               <a
