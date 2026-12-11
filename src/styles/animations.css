@@ -1,0 +1,197 @@
+/* ==========================================================================
+   Animation Utilities, Animated Gradient Typography & Native Dialog Drawer
+   Compositor-friendly properties only; respects prefers-reduced-motion.
+   ========================================================================== */
+
+@keyframes portfolio-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes portfolio-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes portfolio-float-gentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes portfolio-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Reveal utility: defaults to fully visible for reduced-motion & no-JS safety */
+.reveal-item {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Animated violet highlight typography (static gradient fallback when reduced motion) */
+.text-gradient-violet {
+  background-image: linear-gradient(
+    115deg,
+    #a882ff 0%,
+    #8757ff 32%,
+    #38bdf8 66%,
+    #b794ff 100%
+  );
+  background-size: 220% 220%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+@media (forced-colors: active) {
+  .text-gradient-violet {
+    background-image: none;
+    color: LinkText;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-fade-in {
+    animation: portfolio-fade-in var(--duration-slow) var(--ease-cinematic) both;
+  }
+
+  .animate-fade-up {
+    animation: portfolio-fade-up var(--duration-slow) var(--ease-cinematic) both;
+  }
+
+  .animate-float-gentle {
+    animation: portfolio-float-gentle 5.8s ease-in-out infinite;
+  }
+
+  .text-gradient-violet {
+    animation: portfolio-gradient-shift 6.5s ease-in-out infinite;
+  }
+
+  .reveal-item[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+
+  .reveal-item[data-reveal="visible"] {
+    opacity: 1;
+    translate: 0 0;
+    transition-property: opacity, translate;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-cinematic);
+  }
+}
+
+/* Native <dialog> mobile navigation drawer */
+.mobile-nav-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.mobile-nav-dialog::backdrop {
+  background: rgba(5, 5, 9, 0.74);
+  backdrop-filter: blur(8px);
+}
+
+.mobile-nav-panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: min(22rem, 86dvw);
+  block-size: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border-inline-start: 1px solid var(--border-default);
+  box-shadow: -24px 0 64px -24px rgba(0, 0, 0, 0.85);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-nav-dialog {
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-cinematic),
+      display var(--duration-base) var(--ease-cinematic),
+      overlay var(--duration-base) var(--ease-cinematic);
+    transition-behavior: allow-discrete;
+  }
+
+  .mobile-nav-dialog[open] {
+    opacity: 1;
+  }
+
+  .mobile-nav-dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-cinematic),
+      display var(--duration-base) var(--ease-cinematic),
+      overlay var(--duration-base) var(--ease-cinematic);
+    transition-behavior: allow-discrete;
+  }
+
+  .mobile-nav-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  .mobile-nav-dialog .mobile-nav-panel {
+    translate: 100% 0;
+    transition: translate var(--duration-base) var(--ease-cinematic);
+  }
+
+  .mobile-nav-dialog[open] .mobile-nav-panel {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .mobile-nav-dialog[open] {
+      opacity: 0;
+    }
+
+    .mobile-nav-dialog[open]::backdrop {
+      opacity: 0;
+    }
+
+    .mobile-nav-dialog[open] .mobile-nav-panel {
+      translate: 100% 0;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .mobile-nav-panel {
+    border-inline-start: 2px solid CanvasText;
+  }
+}
