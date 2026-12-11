@@ -223,6 +223,7 @@ export interface SiteConfig {
   readonly title: string;
   readonly wordmark: string;
   readonly description: string;
+  readonly socialDescription: string;
   readonly locale: string;
   readonly themeColor: string;
 }

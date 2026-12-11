@@ -75,13 +75,13 @@ export const baseMetadata: Metadata = {
     locale: siteConfig.locale,
     siteName: profileConfig.name,
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.socialDescription,
     url: getSiteOrigin(),
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.title,
-    description: siteConfig.description,
+    description: siteConfig.socialDescription,
   },
 };
 
