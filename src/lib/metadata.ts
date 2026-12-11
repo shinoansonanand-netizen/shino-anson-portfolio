@@ -99,6 +99,7 @@ export function createPageMetadata({
   robots,
 }: PageMetadataOptions): Metadata {
   const fullTitle = `${title} | ${profileConfig.name}`;
+  const socialImageAlt = `${title} | ${profileConfig.name} Portfolio`;
 
   return {
     title,
@@ -120,7 +121,7 @@ export function createPageMetadata({
           width: 1200,
           height: 630,
           type: "image/png",
-          alt: `${fullTitle} — ${profileConfig.name}`,
+          alt: socialImageAlt,
         },
       ],
     },
@@ -128,7 +129,15 @@ export function createPageMetadata({
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: ["/twitter-image"],
+      images: [
+        {
+          url: "/twitter-image",
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: socialImageAlt,
+        },
+      ],
     },
   };
 }

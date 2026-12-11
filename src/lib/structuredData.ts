@@ -45,6 +45,8 @@ function buildPersonEntity(origin: string): Record<string, unknown> {
     "@type": "Person",
     "@id": `${origin}/#person`,
     name: profileConfig.name,
+    givenName: "Shino",
+    familyName: "Anson",
     alternateName: profileConfig.wordmark,
     url: origin,
     mainEntityOfPage: `${origin}/about`,
@@ -120,7 +122,9 @@ export function buildAboutProfilePageJsonLd(
     isPartOf: {
       "@id": `${origin}/#website`,
     },
-    primaryImageOfPage: buildPortraitImageObject(origin),
+    primaryImageOfPage: {
+      "@id": `${origin}/#portrait`,
+    },
     mainEntity: buildPersonEntity(origin),
   };
 }

@@ -63,9 +63,10 @@ export function AboutSpeakingPreview() {
                       {profileConfig.education.field}
                     </span>{" "}
                     at {profileConfig.education.institution},{" "}
-                    {profileConfig.education.location}. I enjoy bridging strong
-                    software fundamentals with expressive, human-centered
-                    interfaces and intelligent systems.
+                    {profileConfig.education.location}. Across this portfolio, I
+                    share my work as an AI and full-stack developer&mdash;bridging
+                    strong software engineering fundamentals with expressive,
+                    human-centered interfaces.
                   </Text>
                 </div>
               </div>

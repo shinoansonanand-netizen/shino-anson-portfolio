@@ -25,7 +25,7 @@ export function HeroSection() {
               transition={{ duration: 0.58, ease: EASE_CINEMATIC }}
               className="space-y-6"
             >
-              <Eyebrow>HELLO, I&apos;M SHINO ANSON</Eyebrow>{" "}
+              <Eyebrow>HELLO, I&apos;M SHINO ANSON.</Eyebrow>{" "}
               <span className="block font-display text-[length:clamp(1.875rem,1.3rem+3.1vw,4.35rem)] leading-[1.04] font-bold tracking-[-0.03em] text-foreground">
                 I BUILD IDEAS INTO
                 <span className="mt-1 block">
@@ -41,9 +41,9 @@ export function HeroSection() {
               transition={{ duration: 0.56, delay: 0.14, ease: EASE_CINEMATIC }}
             >
               <Text variant="lead" className="max-w-[56ch]">
-                I&apos;m an Artificial Intelligence &amp; Data Science student
-                and full-stack developer building interactive digital
-                experiences with Python, React, and Next.js.
+                Welcome to my portfolio. I&apos;m an AI &amp; Data Science
+                student and full-stack developer building interactive software
+                experiences with Python, React, Next.js, and AI.
               </Text>
             </motion.div>
 
