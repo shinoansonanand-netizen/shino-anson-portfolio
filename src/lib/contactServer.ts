@@ -634,7 +634,7 @@ export async function processContactRequest(
     {
       from: resendConfig.fromEmail,
       to: [visitorEmail],
-      reply_to: [resendConfig.toEmail],
+      reply_to: [resendConfig.fromEmail],
       subject: confirmationTemplates.subject,
       html: confirmationTemplates.html,
       text: confirmationTemplates.text,
