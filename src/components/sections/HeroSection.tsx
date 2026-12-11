@@ -18,37 +18,32 @@ export function HeroSection() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column — Editorial Intro, Display Headline, CTAs & Domains */}
           <div className="space-y-7 lg:col-span-7">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: EASE_CINEMATIC }}
-            >
-              <Eyebrow>HELLO, I&apos;M SHINO ANSON</Eyebrow>
-            </motion.div>
-
             <motion.h1
               id="hero-heading"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.62, delay: 0.08, ease: EASE_CINEMATIC }}
-              className="font-display text-[length:clamp(1.875rem,1.3rem+3.1vw,4.35rem)] leading-[1.04] font-bold tracking-[-0.03em] text-foreground"
+              initial={{ y: 14 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.58, ease: EASE_CINEMATIC }}
+              className="space-y-6"
             >
-              I BUILD IDEAS INTO
-              <span className="mt-1 block">
-                <span className="text-gradient-violet">DIGITAL</span>{" "}
-                EXPERIENCES.
+              <Eyebrow>HELLO, I&apos;M SHINO ANSON</Eyebrow>{" "}
+              <span className="block font-display text-[length:clamp(1.875rem,1.3rem+3.1vw,4.35rem)] leading-[1.04] font-bold tracking-[-0.03em] text-foreground">
+                I BUILD IDEAS INTO
+                <span className="mt-1 block">
+                  <span className="text-gradient-violet">DIGITAL</span>{" "}
+                  EXPERIENCES.
+                </span>
               </span>
             </motion.h1>
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.58, delay: 0.16, ease: EASE_CINEMATIC }}
+              transition={{ duration: 0.56, delay: 0.14, ease: EASE_CINEMATIC }}
             >
               <Text variant="lead" className="max-w-[56ch]">
-                I&apos;m an AI &amp; Data Science student, developer and
-                technology enthusiast exploring the intersection of software,
-                creativity and innovation.
+                I&apos;m an Artificial Intelligence &amp; Data Science student
+                and full-stack developer building interactive digital
+                experiences with Python, React, and Next.js.
               </Text>
             </motion.div>
 

@@ -252,7 +252,7 @@ export function ContactChannelsSection() {
                   <a
                     href={linkedin.url}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="noopener noreferrer me"
                     className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-accent-primary-hover transition-colors hover:text-foreground"
                   >
                     <span>Visit LinkedIn Profile</span>

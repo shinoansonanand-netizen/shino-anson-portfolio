@@ -9,7 +9,7 @@ export const SOCIAL_IMAGE_SIZE = {
 } as const;
 
 export const SOCIAL_IMAGE_ALT =
-  "Shino Anson — Personal Portfolio showcasing AI & Data Science, software development, and creative technology projects.";
+  "Shino Anson — AI & Data Science Student and Full-Stack Developer portfolio showcasing Python, React, Next.js, and software projects.";
 
 // Read static local artwork once at module scope so both /opengraph-image and
 // /twitter-image prerender as fully static routes under Next.js Cache Components.
@@ -103,8 +103,8 @@ export function renderPortfolioSocialImage(): ImageResponse {
                 marginTop: 20,
               }}
             >
-              AI &amp; Data Science student, software developer, and builder of
-              interactive digital experiences.
+              AI &amp; Data Science student and full-stack developer building
+              Python, React, Next.js, and desktop software experiences.
             </div>
           </div>
 

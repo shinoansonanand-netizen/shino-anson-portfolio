@@ -2,9 +2,10 @@ import { profileConfig } from "./profile";
 import type { SiteConfig } from "./types";
 
 export const siteConfig: SiteConfig = {
-  title: `${profileConfig.name} — Portfolio`,
+  title: `${profileConfig.name} — AI & Data Science Student and Full-Stack Developer`,
   wordmark: profileConfig.wordmark,
-  description: `Personal portfolio of ${profileConfig.name} — ${profileConfig.education.field}, ${profileConfig.education.institution}, ${profileConfig.education.location}.`,
+  description:
+    "Official portfolio of Shino Anson — AI & Data Science student and full-stack developer building Python, React, Next.js, and desktop software projects.",
   locale: "en_US",
   themeColor: "#09090D",
 };

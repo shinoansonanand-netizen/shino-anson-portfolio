@@ -11,8 +11,8 @@ import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Experience",
-  description: `Professional journey, internships, software building, and Toastmasters communication & leadership growth of ${profileConfig.name}.`,
+  title: "Experience & Leadership",
+  description: `Internships, Data Analyst roles across Kuwait and India, and Toastmasters charter leadership in the professional journey of ${profileConfig.name}.`,
   path: "/experience",
 });
 

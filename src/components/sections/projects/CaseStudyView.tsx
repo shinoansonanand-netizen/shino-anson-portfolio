@@ -122,9 +122,9 @@ export function CaseStudyView({
               </div>
 
               <motion.h1
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.56, ease: EASE_CINEMATIC }}
+                initial={{ y: 14 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.54, ease: EASE_CINEMATIC }}
                 className="font-display text-[length:clamp(2.1rem,1.4rem+2.8vw,3.9rem)] leading-[1.06] font-bold tracking-[-0.03em] text-foreground"
               >
                 {project.name}

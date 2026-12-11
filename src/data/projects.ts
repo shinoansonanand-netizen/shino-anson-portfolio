@@ -51,6 +51,8 @@ export interface ChallengeLearningItem {
 export interface ProjectCaseStudy extends ProjectEntry {
   readonly filterCategory: ProjectFilterCategory;
   readonly statusLabel: string;
+  readonly seoTitle: string;
+  readonly seoDescription: string;
   readonly tagline: string;
   readonly introduction: string;
   readonly problem: string;
@@ -81,6 +83,9 @@ export const projectsData: readonly ProjectCaseStudy[] = [
     filterCategory: "web-platform",
     category: "EdTech & CMS",
     statusLabel: "Full-Stack Platform",
+    seoTitle: "Cognova — EdTech & CMS Case Study",
+    seoDescription:
+      "Cognova is a full-stack EdTech platform and CMS built by Shino Anson using React 18, Vite, Python Flask, MySQL, JWT auth, and Google Cloud Storage.",
     summary: "Educational technology platform and CMS.",
     tagline:
       "Structured educational content management, course publishing, and authenticated administration.",
@@ -229,6 +234,9 @@ export const projectsData: readonly ProjectCaseStudy[] = [
     filterCategory: "desktop-systems",
     category: "Casting Application",
     statusLabel: "Windows Desktop App",
+    seoTitle: "LaptopCast — Casting App Case Study",
+    seoDescription:
+      "LaptopCast is a Chromecast-inspired Windows desktop casting app by Shino Anson using Electron, DIAL endpoints, YouTubeView, and native fullscreen.",
     summary: "Chromecast-inspired laptop casting application.",
     tagline:
       "Turning a Windows laptop into a dedicated cast receiver and playback surface.",
@@ -364,6 +372,9 @@ export const projectsData: readonly ProjectCaseStudy[] = [
     filterCategory: "desktop-systems",
     category: "Multi-Screen Media",
     statusLabel: "Core + Planned Architecture",
+    seoTitle: "Event Media Control System — Case Study",
+    seoDescription:
+      "Multi-screen event media desktop architecture by Shino Anson featuring an Operator Console, Display Nodes, Screen Cards, and realtime cue protocol.",
     summary: "Multi-screen event media management desktop application.",
     tagline:
       "Coordinating live event display outputs through a dedicated Operator Console and Display Nodes.",

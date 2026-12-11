@@ -29,20 +29,37 @@ export function getSiteOrigin(): string {
 
 export const baseMetadata: Metadata = {
   metadataBase: getMetadataBase(),
-  applicationName: `${profileConfig.name} Portfolio`,
+  applicationName: profileConfig.name,
   title: {
     default: siteConfig.title,
     template: `%s | ${profileConfig.name}`,
   },
   description: siteConfig.description,
-  authors: [{ name: profileConfig.name }],
+  authors: [{ name: profileConfig.name, url: getSiteOrigin() }],
   creator: profileConfig.name,
   publisher: profileConfig.name,
   keywords: [
     profileConfig.name,
+    "AI & Data Science Student",
+    "Full-Stack Developer",
     profileConfig.education.field,
+    "Python",
+    "React",
+    "Next.js",
     ...profileConfig.interests,
   ],
+  icons: {
+    icon: [
+      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon.ico", sizes: "48x48 32x32 16x16", type: "image/x-icon" },
+    ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   robots: {
     index: true,
     follow: true,
@@ -59,7 +76,7 @@ export const baseMetadata: Metadata = {
     siteName: profileConfig.name,
     title: siteConfig.title,
     description: siteConfig.description,
-    url: "/",
+    url: getSiteOrigin(),
   },
   twitter: {
     card: "summary_large_image",
@@ -102,7 +119,8 @@ export function createPageMetadata({
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: `${fullTitle} — ${profileConfig.name} Portfolio`,
+          type: "image/png",
+          alt: `${fullTitle} — ${profileConfig.name}`,
         },
       ],
     },

@@ -31,6 +31,8 @@ const securityHeaders = [
   },
 ];
 
+const CANONICAL_HOST = "shinoansonanand.co.in";
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
@@ -40,11 +42,57 @@ const nextConfig: NextConfig = {
     qualities: [75, 90],
     minimumCacheTTL: 2678400,
   },
+  async redirects() {
+    return [
+      {
+        source: "/",
+        has: [
+          {
+            type: "host",
+            value: "shino-anson-portfolio\\.onrender\\.com",
+          },
+        ],
+        destination: `https://${CANONICAL_HOST}/`,
+        statusCode: 301,
+      },
+      {
+        source: "/:path+",
+        has: [
+          {
+            type: "host",
+            value: "shino-anson-portfolio\\.onrender\\.com",
+          },
+        ],
+        destination: `https://${CANONICAL_HOST}/:path+`,
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/(.*)",
+        has: [
+          {
+            type: "host",
+            value: "shinoansonanand\\.co\\.in",
+          },
+          {
+            type: "header",
+            key: "x-forwarded-proto",
+            value: "https",
+          },
+        ],
+        headers: [
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=31536000",
+          },
+        ],
       },
     ];
   },

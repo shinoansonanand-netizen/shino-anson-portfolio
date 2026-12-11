@@ -5,8 +5,8 @@ import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Skills",
-  description: `Evidence-backed technical and communication skills of ${profileConfig.name} across programming languages, full-stack web, desktop engineering, AI & Data Science, and leadership.`,
+  title: "Technical & Communication Skills",
+  description: `Skills of ${profileConfig.name} grounded in real projects and coursework: Python, TypeScript, React, Next.js, Flask, MySQL, Electron, AI & Data Science.`,
   path: "/skills",
 });
 

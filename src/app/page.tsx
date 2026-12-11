@@ -7,7 +7,10 @@ import { HeroSection } from "@/components/sections/HeroSection";
 import { TechStackPreview } from "@/components/sections/TechStackPreview";
 import { profileConfig } from "@/data/profile";
 import { siteConfig } from "@/data/site";
+import { getSiteOrigin } from "@/lib/metadata";
 import { buildHomeJsonLd, serializeJsonLd } from "@/lib/structuredData";
+
+const homeCanonicalUrl = getSiteOrigin();
 
 export const metadata: Metadata = {
   title: {
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   alternates: {
-    canonical: "/",
+    canonical: homeCanonicalUrl,
   },
   openGraph: {
     type: "website",
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
     siteName: profileConfig.name,
     title: siteConfig.title,
     description: siteConfig.description,
-    url: "/",
+    url: homeCanonicalUrl,
   },
   twitter: {
     card: "summary_large_image",

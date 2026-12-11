@@ -10,10 +10,16 @@ import { PersonalJourneySection } from "@/components/sections/about/PersonalJour
 import { PhilosophySection } from "@/components/sections/about/PhilosophySection";
 import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
+import {
+  buildAboutProfilePageJsonLd,
+  serializeJsonLd,
+} from "@/lib/structuredData";
+
+const ABOUT_DESCRIPTION = `Learn about ${profileConfig.name} — from Kuwait and Nagercoil to studying B.Tech AI & Data Science at ${profileConfig.education.institution}, ${profileConfig.education.location}.`;
 
 export const metadata: Metadata = createPageMetadata({
-  title: "About",
-  description: `Behind the code: Shino Anson's personal journey from Kuwait and Nagercoil to studying ${profileConfig.education.field} at ${profileConfig.education.institution}, ${profileConfig.education.location}.`,
+  title: "About — AI & Data Science Student",
+  description: ABOUT_DESCRIPTION,
   path: "/about",
 });
 
@@ -25,8 +31,14 @@ const ABOUT_SECTIONS: readonly SectionNavItem[] = [
 ];
 
 export default function AboutPage() {
+  const jsonLd = buildAboutProfilePageJsonLd(ABOUT_DESCRIPTION);
+
   return (
     <PageTransition>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SectionNav items={ABOUT_SECTIONS} label="About page sections" />
       <AboutHeroSection />
       <PersonalJourneySection />

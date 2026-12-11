@@ -11,8 +11,8 @@ import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Contact",
-  description: `Connect with ${profileConfig.name} via email, phone, LinkedIn, or the inquiry form to discuss software development, AI, collaboration, and projects.`,
+  title: "Contact & Inquiries",
+  description: `Contact ${profileConfig.name} via email, phone, LinkedIn, or the inquiry form to discuss full-stack development, Python, AI & Data Science, and projects.`,
   path: "/contact",
 });
 

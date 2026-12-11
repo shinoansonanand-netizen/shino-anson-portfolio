@@ -5,8 +5,8 @@ import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Achievements",
-  description: `Verified milestones, Toastmasters charter leadership, academic progress, and industry experience of ${profileConfig.name}.`,
+  title: "Achievements & Milestones",
+  description: `Verified milestones of ${profileConfig.name}: B.Tech AI & Data Science studies, Toastmasters Charter Member leadership, campus roles, and early industry work.`,
   path: "/achievements",
 });
 

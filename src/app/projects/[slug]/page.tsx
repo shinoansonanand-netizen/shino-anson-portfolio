@@ -37,8 +37,8 @@ export async function generateMetadata({
   }
 
   return createPageMetadata({
-    title: `${project.name} — Case Study`,
-    description: `${project.name}: ${project.introduction}`,
+    title: project.seoTitle,
+    description: project.seoDescription,
     path: `/projects/${project.slug}`,
   });
 }

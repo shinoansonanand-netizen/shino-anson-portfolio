@@ -5,8 +5,8 @@ import { profileConfig } from "@/data/profile";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Projects",
-  description: `Project showcase and technical case studies by ${profileConfig.name}: Cognova, LaptopCast, and Event Media Control System.`,
+  title: "Software & Systems Projects",
+  description: `Technical case studies by ${profileConfig.name} featuring Cognova (React & Flask), LaptopCast (Electron), and Event Media Control System.`,
   path: "/projects",
 });
 

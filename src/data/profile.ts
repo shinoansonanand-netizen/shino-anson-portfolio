@@ -169,7 +169,7 @@ export const profileConfig: ProfileConfig = {
       src: "/images/shino-profile.jpg",
       width: 912,
       height: 900,
-      alt: "Shino Anson wearing a navy suit and glasses",
+      alt: "Portrait of Shino Anson wearing a navy suit and black-framed glasses",
       role: "portrait",
       caption: "Professional portrait",
     },
