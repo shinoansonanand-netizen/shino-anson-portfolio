@@ -163,6 +163,10 @@ export function SkillsShowcaseSection() {
               );
             })}
           </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            Showing {visibleCategories.length}{" "}
+            {visibleCategories.length === 1 ? "skill category" : "skill categories"}.
+          </p>
         </div>
 
         {/* Categorized Skills Grid */}
@@ -266,7 +270,7 @@ export function SkillsShowcaseSection() {
                               <Link
                                 href={skill.linkedRoute}
                                 className={cn(
-                                  "inline-flex shrink-0 items-center gap-1 font-medium transition-colors",
+                                  "inline-flex min-h-8 shrink-0 items-center gap-1 py-1 font-medium transition-colors",
                                   isCyan
                                     ? "text-accent-secondary hover:text-foreground"
                                     : "text-accent-primary-hover hover:text-foreground",

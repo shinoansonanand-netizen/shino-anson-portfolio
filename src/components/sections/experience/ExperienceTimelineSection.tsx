@@ -124,9 +124,27 @@ export function ExperienceTimelineSection() {
               );
             })}
           </div>
+          <p role="status" aria-live="polite" className="sr-only">
+            Showing {filteredEntries.length}{" "}
+            {filteredEntries.length === 1 ? "experience entry" : "experience entries"}.
+          </p>
         </div>
 
         {/* Violet-Accented Vertical Timeline (visually distinct from Leadership) */}
+        {filteredEntries.length === 0 ? (
+          <div className="mt-12 rounded-2xl border border-border-subtle bg-surface p-8 text-center">
+            <p className="font-display text-base font-semibold text-foreground">
+              No experience entries match this filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => setFilter("all")}
+              className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-border-default bg-background-secondary px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-accent)] cursor-pointer"
+            >
+              Show All Experience
+            </button>
+          </div>
+        ) : (
         <div ref={timelineRef} className="relative mt-12 pl-8 sm:pl-12">
           {/* Static Track Spine */}
           <div
@@ -290,6 +308,7 @@ export function ExperienceTimelineSection() {
             </AnimatePresence>
           </ol>
         </div>
+        )}
       </Container>
     </section>
   );

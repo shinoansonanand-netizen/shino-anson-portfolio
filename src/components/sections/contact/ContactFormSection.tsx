@@ -24,13 +24,19 @@ import {
   type ContactSubmissionResult,
   submitContactInquiry,
 } from "@/lib/contactSubmission";
+import {
+  CONTACT_LIMITS,
+  type ContactFieldErrors,
+  type ContactFieldName,
+  validateContactField,
+  validateContactPayload,
+} from "@/lib/contactValidation";
 
-const MAX_MESSAGE_LENGTH = 1200;
-const MIN_MESSAGE_LENGTH = 10;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_MESSAGE_LENGTH = CONTACT_LIMITS.messageMax;
+const MIN_MESSAGE_LENGTH = CONTACT_LIMITS.messageMin;
 
-type FieldName = keyof ContactFormPayload;
-type FieldErrors = Partial<Record<FieldName, string>>;
+type FieldName = ContactFieldName;
+type FieldErrors = ContactFieldErrors;
 type TouchedFields = Partial<Record<FieldName, boolean>>;
 
 const INITIAL_VALUES: ContactFormPayload = {
@@ -47,48 +53,6 @@ const CONVERSATION_TOPICS = [
   "Project Collaboration & Ideas",
 ] as const;
 
-function validateField(name: FieldName, rawValue: string): string | undefined {
-  const value = rawValue.trim();
-
-  switch (name) {
-    case "fullName":
-      if (!value) return "Please enter your full name.";
-      if (value.length < 2)
-        return "Full name should be at least 2 characters.";
-      return undefined;
-
-    case "email":
-      if (!value) return "Please enter your email address.";
-      if (!EMAIL_PATTERN.test(value))
-        return "Please enter a valid email address (for example, name@domain.com).";
-      return undefined;
-
-    case "subject":
-      if (!value) return "Please enter a subject for your message.";
-      if (value.length < 3) return "Subject should be at least 3 characters.";
-      return undefined;
-
-    case "message":
-      if (!value) return "Please write a brief message before submitting.";
-      if (value.length < MIN_MESSAGE_LENGTH)
-        return `Message should be at least ${MIN_MESSAGE_LENGTH} characters.`;
-      if (rawValue.length > MAX_MESSAGE_LENGTH)
-        return `Message must stay within ${MAX_MESSAGE_LENGTH} characters.`;
-      return undefined;
-  }
-}
-
-function validateAll(values: ContactFormPayload): FieldErrors {
-  const errors: FieldErrors = {};
-  (Object.keys(values) as FieldName[]).forEach((field) => {
-    const error = validateField(field, values[field]);
-    if (error) {
-      errors[field] = error;
-    }
-  });
-  return errors;
-}
-
 export function ContactFormSection() {
   const prefersReducedMotion = useReducedMotion();
   const headingId = useId();
@@ -99,8 +63,10 @@ export function ContactFormSection() {
   const subjectRef = useRef<HTMLInputElement | null>(null);
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const submittingRef = useRef(false);
 
   const [values, setValues] = useState<ContactFormPayload>(INITIAL_VALUES);
+  const [honeypot, setHoneypot] = useState("");
   const [touched, setTouched] = useState<TouchedFields>({});
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -116,7 +82,7 @@ export function ContactFormSection() {
 
     // Clear existing field error immediately once resolved while typing
     if (errors[name]) {
-      const nextError = validateField(name, nextValue);
+      const nextError = validateContactField(name, nextValue);
       setErrors((prev) => {
         if (!nextError) {
           const rest = { ...prev };
@@ -130,7 +96,7 @@ export function ContactFormSection() {
 
   const handleBlur = (name: FieldName) => {
     setTouched((prev) => ({ ...prev, [name]: true }));
-    const error = validateField(name, values[name]);
+    const error = validateContactField(name, values[name]);
     setErrors((prev) => {
       if (!error) {
         const rest = { ...prev };
@@ -162,10 +128,10 @@ export function ContactFormSection() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (submittingRef.current || isSubmitting) return;
 
     setSubmitAttempted(true);
-    const nextErrors = validateAll(values);
+    const nextErrors = validateContactPayload(values);
     setTouched({
       fullName: true,
       email: true,
@@ -179,18 +145,28 @@ export function ContactFormSection() {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setSubmissionResult(null);
 
     try {
-      const result = await submitContactInquiry(values);
+      const result = await submitContactInquiry({
+        ...values,
+        website: honeypot,
+      });
       setSubmissionResult(result);
+
       if (result.status === "success") {
         setValues(INITIAL_VALUES);
+        setHoneypot("");
         setTouched({});
         setErrors({});
         setSubmitAttempted(false);
+      } else if (result.status === "error" && result.fieldErrors) {
+        setErrors(result.fieldErrors);
+        focusFirstInvalidField(result.fieldErrors);
       }
+
       requestAnimationFrame(() => {
         resultRef.current?.scrollIntoView({
           behavior: prefersReducedMotion ? "auto" : "smooth",
@@ -198,12 +174,14 @@ export function ContactFormSection() {
         });
       });
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
 
   const handleReset = () => {
     setValues(INITIAL_VALUES);
+    setHoneypot("");
     setTouched({});
     setErrors({});
     setSubmitAttempted(false);
@@ -266,10 +244,10 @@ export function ContactFormSection() {
                 aria-hidden="true"
               />
               <p>
-                Automated email delivery requires a server-side provider to be
-                configured. Until connected, submitting validates your inquiry
-                and lets you open the prefilled draft directly in your email
-                client.
+                Inquiries are validated and sent securely through the server
+                email API once configured. If automatic delivery is temporarily
+                unavailable, your draft stays intact so you can send it via your
+                email app.
               </p>
             </div>
           </div>
@@ -280,9 +258,23 @@ export function ContactFormSection() {
               method="POST"
               noValidate
               aria-labelledby={headingId}
+              aria-busy={isSubmitting}
               onSubmit={handleSubmit}
               className="rounded-3xl border border-border-default bg-surface p-5 shadow-[var(--shadow-surface)] sm:p-8"
             >
+              {/* Visually hidden honeypot trap for automated bots */}
+              <div aria-hidden="true" className="sr-only">
+                <label htmlFor={`${baseId}-website`}>Website</label>
+                <input
+                  id={`${baseId}-website`}
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                />
+              </div>
               <p className="mb-6 text-xs text-foreground-secondary">
                 Fields marked with{" "}
                 <span aria-hidden="true" className="text-accent-primary-hover">
@@ -565,7 +557,7 @@ export function ContactFormSection() {
                     )
                   }
                 >
-                  {isSubmitting ? "Submitting..." : "Send Inquiry"}
+                  {isSubmitting ? "Sending..." : "Send Inquiry"}
                 </Button>
 
                 <Button

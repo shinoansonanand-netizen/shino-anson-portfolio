@@ -130,9 +130,27 @@ export function ProjectsGallerySection() {
             />
             <span>Visuals are original conceptual UI previews</span>
           </p>
+          <p role="status" aria-live="polite" className="sr-only">
+            Showing {visibleProjects.length}{" "}
+            {visibleProjects.length === 1 ? "project" : "projects"}.
+          </p>
         </div>
 
         {/* Project Gallery Grid */}
+        {visibleProjects.length === 0 ? (
+          <div className="mt-10 rounded-2xl border border-border-subtle bg-surface p-8 text-center">
+            <p className="font-display text-base font-semibold text-foreground">
+              No projects match this filter.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveFilter("all")}
+              className="mt-4 inline-flex min-h-10 items-center rounded-xl border border-border-default bg-background-secondary px-4 py-2 text-xs font-medium text-foreground transition-colors hover:border-[var(--border-accent)] cursor-pointer"
+            >
+              Show All Projects
+            </button>
+          </div>
+        ) : (
         <ul
           className={cn(
             "mt-10 grid grid-cols-1 gap-7 lg:gap-8",
@@ -237,6 +255,7 @@ export function ProjectsGallerySection() {
             })}
           </AnimatePresence>
         </ul>
+        )}
 
         {/* Bottom Collaboration Continuation */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface/65 px-6 py-5">

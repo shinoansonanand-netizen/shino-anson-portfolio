@@ -21,6 +21,7 @@ Personal portfolio website for **Shino Anson**, built with Next.js App Router, T
 - `/skills` — Evidence-backed technical & communication skills showcase
 - `/achievements` — Verified academic, industry, leadership, and engineering milestones
 - `/contact` — Direct verified channels (Email, Phone, LinkedIn) and accessible validated inquiry form
+- `/api/contact` — Server-side Resend email delivery endpoint with validation, honeypot, rate limiting, and HTML escaping
 - SEO & App Metadata Routes — `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, `/opengraph-image`, `/twitter-image`, `/icon`, `/apple-icon`, `/favicon.ico`
 
 ## Local Development
@@ -47,8 +48,10 @@ Copy `.env.example` to `.env.local` for local overrides, or set them in your hos
 
 | Variable | Required | Scope | Purpose |
 | --- | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Recommended in production | Public | Canonical domain origin (no trailing slash) used for canonical links, Open Graph/Twitter URLs, `robots.txt`, `sitemap.xml`, and JSON-LD. Defaults to `http://localhost:3000` when unset. |
-| `NEXT_PUBLIC_CONTACT_ENDPOINT` | Optional | Public | Endpoint for contact form POST submissions. Leave unset until a real server-side email backend is configured. Never store API keys or secrets in `NEXT_PUBLIC_*` variables. |
+| `NEXT_PUBLIC_SITE_URL` | Recommended in production | Public | Canonical domain origin (no trailing slash) used for canonical links, Open Graph/Twitter URLs, `robots.txt`, `sitemap.xml`, and JSON-LD. Defaults to `RENDER_EXTERNAL_URL` on Render or `http://localhost:3000` locally. |
+| `RESEND_API_KEY` | For email delivery | Server-only | Resend API key used by `POST /api/contact`. Never expose via `NEXT_PUBLIC_*`. |
+| `CONTACT_FROM_EMAIL` | For email delivery | Server-only | Verified sender address accepted by Resend (configure after domain verification). |
+| `CONTACT_TO_EMAIL` | For email delivery | Server-only | Recipient inbox address for portfolio contact inquiries. |
 
 ## Deployment
 
